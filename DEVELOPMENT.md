@@ -57,8 +57,11 @@ uv run ty check            # paths from [tool.ty.src] in pyproject.toml
 ### Run tests
 
 ```bash
-npm test                   # Vitest, calculation engines
-uv run pytest              # Python, config parser
+npm test                   # Vitest: calculation engines, config parser, rules year
+uv run pytest              # Python: build-time config parser
+npm run build              # end-to-end tests run against the built file
+npx playwright install chromium   # once
+npm run test:e2e           # Playwright: dist/financials.html from file://, desktop and phone
 ```
 
 ### Project layout
@@ -81,15 +84,22 @@ Local and PR builds stamp the header as `dev`. Release builds stamp the integer 
 
 ## CI and releases
 
-Every pull request runs two jobs. They rerun on each new commit, and stale runs are cancelled.
+`.github/workflows/verify.yml` is the one definition of "good". It has two jobs:
 
-The check job runs `npm run typecheck`, `npm test`, `uv run ruff check`, `uv run ty check`, and `uv run pytest`. The build job runs `npm run build` and asserts that `dist/financials.html` exists.
+- `check` runs `npm run typecheck`, `npm test`, `uv run ruff check`, `uv run ty check`, and `uv run pytest`.
+- `build` runs `npm run build`, then the Playwright suite against `dist/financials.html`, and uploads that file as the `financials-html` artifact.
 
-Merging to `main` publishes the next integer GitHub Release. Tags are the source of truth (`v1`, `v2`, and so on). There is no version bump commit. The first successful run on `main` is v1. Each later merge increments by one.
+Every pull request runs it through `ci.yml`. Stale runs are cancelled.
 
-A separate Pages workflow builds the same `dist/financials.html` and publishes it to GitHub Pages as `index.html`. Users can open the live site or download the file from Releases. See [README.md](README.md).
+Merging to `main` runs `release.yml`: it picks the next integer version from the tags (`v1`, `v2`, and so on; there is no version bump commit), runs `verify` with that version stamped into the build, then publishes the same file as a GitHub Release and, only after that succeeds, to GitHub Pages as `index.html`. The site and the release file are the same build, and nothing ships if any check fails.
 
-After the first CI run appears, require the `check` and `build` status checks on `main` in the GitHub branch protection settings.
+Require the `verify / check` and `verify / build` status checks on `main` in the GitHub branch protection settings.
+
+## Tax rules year
+
+`RULES_YEAR` in `src/core/config/rules-year.ts` is the tax year the defaults describe. Saved and imported configs carry `[meta] rules_year`. When a config is older than `RULES_YEAR`, the values listed in `STATUTORY_KEYS` (tax bands, exit tax and CGT, pension comparison bands, auto-enrolment fees) are replaced with the current defaults. Everything the user typed is kept.
+
+For a Budget update: change the rates in code and `config/defaults.txt`, bump `RULES_YEAR`, and add any new State-set value to `STATUTORY_KEYS`.
 
 ## Config format
 

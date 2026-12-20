@@ -15,7 +15,7 @@ export function StatCard({
   delta?: { text: string; tone: "pass" | "fail" };
 }) {
   return (
-    <div className="relative rounded-lg border border-border bg-card px-3 py-2.5">
+    <div role="group" aria-label={label} className="relative rounded-lg border border-border bg-card px-3 py-2.5">
       {delta ? (
         <span
           className={cn(
@@ -31,6 +31,7 @@ export function StatCard({
         {hint ? <HintButton hint={hint} compact /> : null}
       </div>
       <div
+        data-slot="stat-value"
         className={cn(
           "font-mono text-lg leading-tight font-medium tabular-nums",
           tone === "fail" ? "text-destructive" : "text-primary",

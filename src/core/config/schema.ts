@@ -1,4 +1,5 @@
 import { taxIeConfigValues } from "../irish-income-tax";
+import { dropStaleStatutoryValues, META_SECTION, RULES_YEAR, RULES_YEAR_KEY } from "./rules-year";
 
 export type ConfigValue = string | number | boolean;
 export type ConfigSection = Record<string, ConfigValue>;
@@ -8,7 +9,16 @@ export type TaxMode = "none" | "deemed_disposal" | "cgt_on_exit" | "income_annua
 
 export const STORAGE_KEY = "financials-config-v1";
 
+function compareTaxIeDefaults(): ConfigSection {
+  return Object.fromEntries(
+    Object.entries(taxIeConfigValues()).map(([key, value]) => [`compare_${key}`, value]),
+  );
+}
+
 export const DEFAULTS: ConfigData = {
+  [META_SECTION]: {
+    [RULES_YEAR_KEY]: RULES_YEAR,
+  },
   profile: {
     annual_salary: 70000,
     age: 30,
@@ -29,10 +39,10 @@ export const DEFAULTS: ConfigData = {
     inflation_rate_pct: 2.5,
   },
   mortgage: {
-    property_price: 400000,
+    property_price: 300000,
     deposit_pct: 10,
     deposit_input_mode: "pct",
-    deposit_amount: 40000,
+    deposit_amount: 30000,
     interest_rate_pct: 3.8,
     rate_schedule: "fixed|30|3.8",
     term_years: 30,
@@ -81,13 +91,7 @@ export const DEFAULTS: ConfigData = {
     existing_avc_annual: 0,
     brought_forward_unrelieved: 0,
     compare_bands: false,
-    compare_standard_rate_pct: 20,
-    compare_higher_rate_pct: 40,
-    compare_band_single: 44000,
-    compare_band_spccc: 48000,
-    compare_band_married_one: 53000,
-    compare_band_married_two_base: 53000,
-    compare_band_married_two_max_increase: 35000,
+    ...compareTaxIeDefaults(),
     extra_employee_pct: 5,
     current_fund: 0,
     years_to_contribute: 35,
@@ -344,7 +348,7 @@ export function coerceConfigValue(raw: string): ConfigValue {
 
 export function mergeWithDefaults(parsed: ConfigData): ConfigData {
   const merged: ConfigData = structuredClone(DEFAULTS);
-  for (const [section, values] of Object.entries(parsed)) {
+  for (const [section, values] of Object.entries(dropStaleStatutoryValues(parsed))) {
     merged[section] ??= {};
     for (const [key, value] of Object.entries(values)) {
       merged[section][key] = value;

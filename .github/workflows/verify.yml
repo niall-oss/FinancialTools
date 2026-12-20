@@ -1,0 +1,78 @@
+name: Verify
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Version stamped into the build; "dev" for pull requests.
+        type: string
+        default: dev
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: astral-sh/setup-uv@v10.0.1
+        with:
+          python-version: "3.14"
+          enable-cache: true
+
+      - run: npm ci
+      - run: uv sync --frozen
+
+      - run: npm run typecheck
+      - run: npm test
+      - run: uv run ruff check build/ tests/
+      - run: uv run ty check
+      - run: uv run pytest
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: astral-sh/setup-uv@v10.0.1
+        with:
+          python-version: "3.14"
+          enable-cache: true
+
+      - run: npm ci
+      - run: uv sync --frozen
+
+      - name: Build
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: npm run build
+
+      - name: Assert build output
+        run: test -f dist/financials.html
+
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+      - name: Upload built HTML
+        uses: actions/upload-artifact@v4
+        with:
+          name: financials-html
+          path: dist/financials.html
+          if-no-files-found: error

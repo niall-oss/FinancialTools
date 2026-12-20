@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Input } from "@/components/ui/input";
 import { FieldError, HintLabel } from "@/components/app/FieldChrome";
 import { useConfigStore } from "@/hooks/use-config";
@@ -22,7 +23,8 @@ export function NumberField({
   errorMessage?: string;
   id?: string;
 }) {
-  const inputId = id ?? label.replace(/\s+/g, "-").toLowerCase();
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
   return (
     <div className="min-w-0">
       <HintLabel htmlFor={inputId} hint={hint}>

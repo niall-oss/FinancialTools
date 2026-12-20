@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldGrid, FieldNote } from "@/components/app/FieldChrome";
 import { ConfigNumberField } from "@/components/app/NumberField";
+import { RULES_YEAR } from "@/core/config/rules-year";
 import { taxIeConfigValues } from "@/core/irish-income-tax";
 import { PROFILE_FIELDS } from "@/core/profile";
 import { useConfigStore } from "@/hooks/use-config";
@@ -55,7 +56,7 @@ function TaxBandsPanel() {
           </AccordionTrigger>
           <AccordionContent>
             <FieldNote className="mb-2">
-              Working 2026 rates for Irish tools. Change them to model a Budget or match a tax-credit cert.
+              Working {RULES_YEAR} rates for Irish tools. Change them to model a Budget or match a tax-credit cert.
             </FieldNote>
             <FieldGrid>
               <ConfigNumberField
@@ -98,7 +99,7 @@ function TaxBandsPanel() {
               className="mt-3"
               onClick={() => config.setSection("tax_ie", taxIeConfigValues())}
             >
-              Reset to 2026
+              Reset to {RULES_YEAR}
             </Button>
           </AccordionContent>
         </AccordionItem>
