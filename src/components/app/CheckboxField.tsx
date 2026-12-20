@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { HintLabel } from "@/components/app/FieldChrome";
 import { useConfigStore } from "@/hooks/use-config";
@@ -13,10 +14,13 @@ export function CheckboxField({
   onChange: (value: boolean) => void;
   hint?: string;
 }) {
+  const checkboxId = useId();
   return (
     <div className="flex min-h-8 items-center gap-2">
-      <Checkbox checked={checked} onCheckedChange={(value) => onChange(value === true)} />
-      <HintLabel hint={hint} className="mb-0">{label}</HintLabel>
+      <Checkbox id={checkboxId} checked={checked} onCheckedChange={(value) => onChange(value === true)} />
+      <HintLabel htmlFor={checkboxId} hint={hint} className="mb-0">
+        {label}
+      </HintLabel>
     </div>
   );
 }

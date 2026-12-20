@@ -1,3 +1,4 @@
+import { useId } from "react";
 import {
   Select,
   SelectContent,
@@ -26,11 +27,15 @@ export function SelectField({
   invalid?: boolean;
   errorMessage?: string;
 }) {
+  const triggerId = useId();
   return (
     <div className="min-w-0">
-      <HintLabel hint={hint}>{label}</HintLabel>
+      <HintLabel htmlFor={triggerId} hint={hint}>
+        {label}
+      </HintLabel>
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger
+          id={triggerId}
           size="sm"
           aria-invalid={invalid || undefined}
           className={cn("h-8 w-full font-mono text-sm")}

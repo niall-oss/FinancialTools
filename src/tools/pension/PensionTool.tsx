@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { TriangleAlert } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -176,10 +177,13 @@ function ContribField({
   const pct = config.getNumber("pension", pctKey);
   const amount = config.getNumber("pension", amountKey) || amountFromPct(salary, pct);
   const label = kind === "employee" ? "Employee contribution" : "Employer contribution";
+  const inputId = useId();
 
   return (
     <div className="min-w-0">
-      <HintLabel hint={hint}>{label}</HintLabel>
+      <HintLabel htmlFor={inputId} hint={hint}>
+        {label}
+      </HintLabel>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-1.5">
         <Select
           value={mode}
@@ -200,6 +204,7 @@ function ContribField({
           </SelectContent>
         </Select>
         <Input
+          id={inputId}
           type="number"
           step={mode === "pct" ? 0.1 : 100}
           className="font-mono text-sm tabular-nums"

@@ -9,6 +9,11 @@ import {
 
 type Listener = () => void;
 
+// Only a local server has config/defaults.txt beside the page; elsewhere the request is a 404.
+function isServedLocally(): boolean {
+  return ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+}
+
 function readEmbeddedDefaults(): ConfigData | null {
   const el = document.getElementById("embedded-default-config");
   if (!el?.textContent) return null;
@@ -84,18 +89,21 @@ export class ConfigStore {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
       this.data = mergeWithDefaults(parseConfig(stored));
+      this.persist();
       return;
     }
 
-    try {
-      const response = await fetch("./config/defaults.txt");
-      if (response.ok) {
-        this.data = mergeWithDefaults(parseConfig(await response.text()));
-        this.persist();
-        return;
+    if (isServedLocally()) {
+      try {
+        const response = await fetch("./config/defaults.txt");
+        if (response.ok) {
+          this.data = mergeWithDefaults(parseConfig(await response.text()));
+          this.persist();
+          return;
+        }
+      } catch {
+        // unreachable server: use the embedded defaults
       }
-    } catch {
-      // fetch fails on file:// — fall through
     }
 
     const embedded = readEmbeddedDefaults();
